@@ -1,0 +1,7 @@
+pandas
+numpy
+scikit-learn
+langchain
+langchain-community
+ollama
+joblib

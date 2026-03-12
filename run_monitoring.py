@@ -5,7 +5,9 @@ from monitoring.drift_detector import DriftDetector
 from monitoring.performance_monitoring import PerformanceMonitor
 from monitoring.root_cause_analyser import RootCauseAnalyzer
 from agent.diagnosis_agent import DiagnosisAgent
- 
+from agent.decision_engine import DecisionEngine
+from agent.retraining_agent import RetrainingAgent
+
 # Load feature datasets
 baseline = pd.read_csv("baseline_val_features.csv")
 production = pd.read_csv("production_features.csv")
@@ -25,6 +27,8 @@ drift_detector = DriftDetector()
 performance_monitor = PerformanceMonitor()
 analyzer=RootCauseAnalyzer()
 agent=DiagnosisAgent()
+decision_engine = DecisionEngine()
+retraining_agent = RetrainingAgent()
 
 #scale the input features
 baseline_scaled =pd.DataFrame(scaler.transform(baseline), columns=baseline.columns)
@@ -67,4 +71,14 @@ print(analysis)
 print("\nDiagnosis Agent Explanation\n")
 diagnosis = agent.diagnose(drift_report.to_string(), performance_report.to_string(), analysis)
 print(diagnosis)
+
+action=decision_engine.recommend_action(drift_report, performance_report)
+print("\nRecommended Action\n")
+
+print(action)
+
+if "Retrain" in action:
+    retraining_agent.retrain()
+    
+
 
